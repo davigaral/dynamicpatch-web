@@ -9,3 +9,5 @@ openpyxl==3.1.5
 rasterio==1.4.3
 setuptools>=67
 wheel
+GDAL[numpy]==3.10.3
+git+https://github.com/zay1996/DynamicPATCH.git
