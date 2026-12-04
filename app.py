@@ -278,64 +278,61 @@ if st.button("▶ Ejecutar análisis", type="primary", use_container_width=True)
                     st.subheader("Cambios brutos")
                     st.dataframe(pd.read_csv(summary_path), use_container_width=True, hide_index=True)
 
-if manifest.get("maps"):
-    st.subheader("Mapas de procesos de transición")
-    for item in manifest["maps"]:
-        map_path = output_dir / item["file"]
+                if manifest.get("maps"):
+                    st.subheader("Mapas de procesos de transición")
+                    for item in manifest["maps"]:
+                        map_path = output_dir / item["file"]
 
-        with st.expander(item["title"], expanded=True):
+                        with st.expander(item["title"], expanded=True):
+                            # Read the original georeferenced transition raster.
+                            with rasterio.open(map_path) as ds:
+                                map_data = ds.read(1, masked=True)
 
-            # Read the original georeferenced transition raster.
-            with rasterio.open(map_path) as ds:
-                map_data = ds.read(1, masked=True)
+                            # Display categorical values using a discrete colour map.
+                            fig, ax = plt.subplots(figsize=(10, 7))
+                            image = ax.imshow(
+                                map_data,
+                                cmap="tab10",
+                                vmin=0,
+                                vmax=9,
+                                interpolation="nearest"
+                            )
 
-            # Display categorical values using a discrete colour map.
-            fig, ax = plt.subplots(figsize=(10, 7))
+                            ax.set_title(item["title"])
+                            ax.axis("off")
 
-            image = ax.imshow(
-                map_data,
-                cmap="tab10",
-                vmin=0,
-                vmax=9,
-                interpolation="nearest"
-            )
+                            colorbar = fig.colorbar(
+                                image,
+                                ax=ax,
+                                ticks=range(10),
+                                fraction=0.035,
+                                pad=0.02
+                            )
+                            colorbar.ax.set_yticklabels([
+                                "0 - Stable Absence",
+                                "1 - Appearing",
+                                "2 - Merging",
+                                "3 - Filling",
+                                "4 - Expanding",
+                                "5 - Disappearing",
+                                "6 - Splitting",
+                                "7 - Perforating",
+                                "8 - Contracting",
+                                "9 - Stable Presence"
+                            ])
 
-            ax.set_title(item["title"])
-            ax.axis("off")
+                            fig.tight_layout()
+                            st.pyplot(fig, use_container_width=True)
+                            plt.close(fig)
 
-            colorbar = fig.colorbar(
-                image,
-                ax=ax,
-                ticks=range(10),
-                fraction=0.035,
-                pad=0.02
-            )
-
-            colorbar.ax.set_yticklabels([
-                "0 - Stable Absence",
-                "1 - Appearing",
-                "2 - Merging",
-                "3 - Filling",
-                "4 - Expanding",
-                "5 - Disappearing",
-                "6 - Splitting",
-                "7 - Perforating",
-                "8 - Contracting",
-                "9 - Stable Presence"
-            ])
-
-            fig.tight_layout()
-            st.pyplot(fig, use_container_width=True)
-            plt.close(fig)
-
-            # Keep the original GeoTIFF available for download.
-            st.download_button(
-                f"Descargar {item['file']}",
-                data=map_path.read_bytes(),
-                file_name=item["file"],
-                mime="image/tiff",
-                key=f"dl_{item['file']}"
-            )
+                            # Keep the original GeoTIFF available for download.
+                            st.download_button(
+                                f"Descargar {item['file']}",
+                                data=map_path.read_bytes(),
+                                file_name=item["file"],
+                                mime="image/tiff",
+                                key=f"dl_{item['file']}"
+                            )
 
                 if manifest.get("charts"):
                     st.subheader("Gráficos")
