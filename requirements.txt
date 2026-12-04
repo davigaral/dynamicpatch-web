@@ -7,5 +7,7 @@ opencv-python-headless==4.10.0.84
 scikit-image==0.22.0
 openpyxl==3.1.5
 rasterio==1.4.3
-GDAL==3.6.2
+setuptools>=67
+wheel
+GDAL[numpy]==3.10.3
 git+https://github.com/zay1996/DynamicPATCH.git
